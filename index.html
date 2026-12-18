@@ -5,71 +5,91 @@
 <title>SKILLSHOT ARENA</title>
 <style>
 :root{color-scheme:dark;font-family:Inter,system-ui,Segoe UI,sans-serif}*{box-sizing:border-box}
-body{margin:0;background:#090d16;color:#eaf1ff;overflow:hidden}
-#game{display:block;width:100vw;height:100vh;cursor:crosshair}
-.hud{position:fixed;inset:16px 18px auto;display:flex;justify-content:space-between;gap:12px;pointer-events:none}
-.panel{background:#101827d9;border:1px solid #34445f;border-radius:12px;padding:10px 14px;backdrop-filter:blur(8px);box-shadow:0 8px 28px #0005}
-.brand{font-weight:900;letter-spacing:.16em;font-size:14px}.sub{font-size:11px;color:#9fb0cc;margin-top:3px}
-.stats{display:flex;gap:16px;font-size:12px;color:#aebbd0}.stats b{display:block;color:#fff;font-size:18px;margin-top:2px}
-.skills{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:10px;pointer-events:none}
-.skill{width:104px;background:#101827e8;border:1px solid #3b4d69;border-radius:12px;padding:9px 11px;position:relative;overflow:hidden}
-.skill strong{font-size:12px}.skill small{display:block;color:#9fb0cc;font-size:10px;margin-top:4px}.key{float:right;border:1px solid #647797;border-radius:5px;padding:1px 5px;color:#fff;font-size:11px}
-.cool{position:absolute;inset:auto 0 0;height:3px;background:#6ee7ff;transform-origin:left;transform:scaleX(1)}
-.help{position:fixed;right:18px;bottom:18px;font-size:11px;color:#91a1bb;text-align:right;line-height:1.7}
-#overlay{position:fixed;inset:0;display:grid;place-items:center;background:#070b13aa}
-.modal{max-width:460px;margin:20px;padding:28px;background:#111b2c;border:1px solid #405574;border-radius:18px;text-align:center;box-shadow:0 20px 80px #0009}
-.modal h1{font-size:30px;letter-spacing:.12em;margin:0 0 8px}.modal p{color:#aab8ce;line-height:1.6;font-size:14px}
+body{margin:0;background:#080d17;color:#edf4ff;overflow:hidden}canvas{display:block;width:100vw;height:100vh}
+.hud{position:fixed;inset:14px 16px auto;display:flex;justify-content:space-between;gap:10px;pointer-events:none}
+.panel{background:#101a2bdd;border:1px solid #344760;border-radius:12px;padding:10px 14px;box-shadow:0 8px 28px #0006}
+.brand{font-weight:900;letter-spacing:.15em;font-size:14px}.sub{font-size:11px;color:#9eafc8;margin-top:4px}
+.stats{display:flex;gap:18px;font-size:11px;color:#aebbd0}.stats b{display:block;color:white;font-size:18px;margin-top:3px}
+.skills{position:fixed;left:50%;bottom:15px;transform:translateX(-50%);display:flex;gap:8px;pointer-events:none}
+.skill{width:112px;background:#101a2bee;border:1px solid #3b506e;border-radius:11px;padding:9px 10px;position:relative;overflow:hidden}
+.skill strong{font-size:11px}.skill small{display:block;color:#a0b1ca;font-size:10px;margin-top:5px}.key{float:right;border:1px solid #7185a5;border-radius:5px;padding:1px 5px;font-size:11px}
+.cool{position:absolute;left:0;bottom:0;height:3px;background:#6ee7ff;transform-origin:left;width:100%}
+.help{position:fixed;right:16px;bottom:18px;text-align:right;color:#9aabc5;font-size:11px;line-height:1.7;pointer-events:none}
+#status{position:fixed;top:92px;left:50%;transform:translateX(-50%);background:#101a2bdc;border:1px solid #344760;border-radius:20px;padding:7px 14px;font-size:11px;color:#b8c9e2;pointer-events:none}
+#overlay{position:fixed;inset:0;display:grid;place-items:center;background:#050912b8}
+.modal{max-width:480px;margin:18px;padding:28px;background:#111c2e;border:1px solid #405675;border-radius:18px;text-align:center;box-shadow:0 20px 80px #000a}
+.modal h1{font-size:27px;letter-spacing:.12em;margin:0 0 10px}.modal p{color:#adbed5;line-height:1.65;font-size:14px}
 button{background:#76e4f5;color:#07121b;border:0;border-radius:9px;padding:12px 22px;font-weight:900;letter-spacing:.08em;cursor:pointer}
-@media(max-width:650px){.hud{inset:8px;}.stats{gap:8px}.skill{width:78px;padding:8px}.help{display:none}.skills{bottom:10px;gap:5px}.skill small{font-size:9px}}
-</style></head>
+@media(max-width:650px){.hud{inset:8px}.stats{gap:8px}.skill{width:78px;padding:8px}.skill strong{font-size:9px}.skill small{font-size:8px}.help{display:none}.skills{bottom:8px;gap:4px}.brand{font-size:11px}.sub{font-size:9px}}
+</style>
+</head>
 <body>
 <canvas id="game"></canvas>
-<div class="hud"><div class="panel"><div class="brand">SKILLSHOT ARENA</div><div class="sub">PROTOTYPE 01 · TOP-DOWN COMBAT</div></div>
-<div class="panel stats"><div>ELIMINAÇÕES<b id="kills">0</b></div><div>VIDA<b id="hp">100</b></div><div>TEMPO<b id="time">00:00</b></div></div></div>
+<div class="hud"><div class="panel"><div class="brand">SKILLSHOT ARENA</div><div class="sub">TREINO · 1 JOGADOR VS ROBÔ</div></div>
+<div class="panel stats"><div>VOCÊ<b id="php">100</b></div><div>ROBÔ<b id="rhp">100</b></div><div>TEMPO<b id="time">00:00</b></div></div></div>
+<div id="status">TREINAMENTO INDIVIDUAL</div>
 <div class="skills">
-<div class="skill"><span class="key">H</span><strong>ARCANE BOLT</strong><small>Rápida · direta</small><div class="cool" id="cd0"></div></div>
-<div class="skill"><span class="key">J</span><strong>PIERCER</strong><small>Perfura alvos</small><div class="cool" id="cd1"></div></div>
-<div class="skill"><span class="key">K</span><strong>TRI-SHOT</strong><small>Disparo triplo</small><div class="cool" id="cd2"></div></div>
-<div class="skill"><span class="key">L</span><strong>HEAVY ORB</strong><small>Lento · explosivo</small><div class="cool" id="cd3"></div></div>
-</div><div class="help">MOVER: WASD / SETAS<br>MIRAR: MOUSE · SKILLS: H J K L</div>
-<div id="overlay"><div class="modal"><h1>SKILLSHOT ARENA</h1><p>Treine sua mira, desvie dos inimigos e acerte suas habilidades. Use WASD ou as setas para mover, mouse para mirar e H / J / K / L para lançar skills.</p><button id="start">INICIAR PARTIDA</button></div></div>
+<div class="skill"><span class="key">H</span><strong>GOLPE FRONTAL</strong><small>Projétil · frente</small><div class="cool" id="cd0"></div></div>
+<div class="skill"><span class="key">J</span><strong>GOLPE TRASEIRO</strong><small>Explosão · costas</small><div class="cool" id="cd1"></div></div>
+<div class="skill"><span class="key">K</span><strong>CORTE DIAGONAL</strong><small>Dois projéteis</small><div class="cool" id="cd2"></div></div>
+<div class="skill"><span class="key">L</span><strong>IMPACTO</strong><small>Área ao redor</small><div class="cool" id="cd3"></div></div>
+</div>
+<div class="help">MOVER: WASD / SETAS<br>HABILIDADES: H · J · K · L<br>REINICIAR: R</div>
+<div id="overlay"><div class="modal"><h1>SKILLSHOT ARENA</h1><p>Entre na arena e teste o combate contra um robô. Movimente-se em 8 direções: o personagem olha para onde anda e mantém a última orientação quando para. Cada habilidade segue a direção configurada para ela — sem mira pelo mouse.</p><button id="start">ENTRAR NA ARENA</button></div></div>
 <script>
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-let w=0,h=0,dpr=1,last=0,elapsed=0,kills=0,running=false,keys={},mouse={x:innerWidth/2+100,y:innerHeight/2},player={x:0,y:0,r:15,hp:100,speed:255,inv:0};
-let shots=[],enemies=[],particles=[],cooldowns=[0,0,0,0],spawn=0;
-const defs=[{speed:650,damage:22,cd:.22,r:6,color:'#76e4f5',life:1.15},{speed:510,damage:38,cd:1.05,r:8,color:'#b79aff',life:1.25,pierce:3},{speed:570,damage:15,cd:.72,r:5,color:'#ffcf70',life:1.0,spread:.18},{speed:330,damage:70,cd:1.7,r:12,color:'#ff7f9d',life:1.8,aoe:75}];
-function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);if(!player.x){player.x=w/2;player.y=h/2}}
+let w=0,h=0,dpr=1,last=0,elapsed=0,running=false,keys={},shots=[],effects=[],cooldowns=[0,0,0,0],player,robot,robotThink=0,robotShot=0,roundOver=false;
+const TAU=Math.PI*2, norm=(x,y)=>{const l=Math.hypot(x,y)||1;return{x:x/l,y:y/l}};
+const rotate=(v,a)=>({x:v.x*Math.cos(a)-v.y*Math.sin(a),y:v.x*Math.sin(a)+v.y*Math.cos(a)});
+const facingVector=()=>({x:Math.cos(player.facing),y:Math.sin(player.facing)});
+// Cada personagem terá sua própria configuração de skills. Estas quatro são apenas skills de teste.
+const testCharacter={name:'Combatente de teste',skills:[
+{name:'Golpe frontal',key:'h',type:'projectile',direction:'forward',cooldown:.45,speed:560,damage:18,color:'#72e6ff',radius:7},
+{name:'Golpe traseiro',key:'j',type:'burst',direction:'back',cooldown:1.25,damage:24,color:'#b99aff',radius:78},
+{name:'Corte diagonal',key:'k',type:'double',direction:'diagonal',cooldown:.85,speed:470,damage:14,color:'#ffd27b',radius:6,spread:.48},
+{name:'Impacto',key:'l',type:'burst',direction:'around',cooldown:2.0,damage:34,color:'#ff8ba5',radius:105}
+]};
+function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
 addEventListener('resize',resize);resize();
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(!e.repeat&&running){if(k==='h')cast(0);if(k==='j')cast(1);if(k==='k')cast(2);if(k==='l')cast(3)}});
-addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-canvas.addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY});
-function cast(i){if(cooldowns[i]>0)return;const d=defs[i],a=Math.atan2(mouse.y-player.y,mouse.x-player.x);cooldowns[i]=d.cd;
-const angles=i===2?[a-d.spread,a,a+d.spread]:[a];for(const angle of angles)shots.push({x:player.x+Math.cos(angle)*20,y:player.y+Math.sin(angle)*20,vx:Math.cos(angle)*d.speed,vy:Math.sin(angle)*d.speed,damage:d.damage,r:d.r,color:d.color,life:d.life,pierce:d.pierce||0,aoe:d.aoe||0,hit:[],skill:i});
-burst(player.x+Math.cos(a)*23,player.y+Math.sin(a)*23,d.color,5)}
-function burst(x,y,color,n){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=40+Math.random()*180;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.25+Math.random()*.35,color,r:2+Math.random()*3})}}
-function spawnEnemy(){const side=Math.floor(Math.random()*4);let x=side===0?-25:side===1?w+25:Math.random()*w,y=side===2?-25:side===3?h+25:Math.random()*h;enemies.push({x,y,r:13+Math.random()*5,hp:45+Math.min(elapsed*1.2,50),speed:48+Math.random()*25+Math.min(elapsed*.5,40),hit:0})}
-function update(dt){elapsed+=dt;player.inv=Math.max(0,player.inv-dt);cooldowns=cooldowns.map(v=>Math.max(0,v-dt));
-let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0),len=Math.hypot(dx,dy)||1;
-player.x=Math.max(18,Math.min(w-18,player.x+dx/len*player.speed*dt));player.y=Math.max(18,Math.min(h-18,player.y+dy/len*player.speed*dt));
-spawn-=dt;if(spawn<=0){spawn=Math.max(.38,1.35-elapsed*.012);spawnEnemy()}
-for(const e of enemies){const a=Math.atan2(player.y-e.y,player.x-e.x);e.x+=Math.cos(a)*e.speed*dt;e.y+=Math.sin(a)*e.speed*dt;e.hit=Math.max(0,e.hit-dt);if(Math.hypot(e.x-player.x,e.y-player.y)<e.r+player.r&&player.inv<=0){player.hp-=8;player.inv=.55;burst(player.x,player.y,'#ff657a',10);if(player.hp<=0){player.hp=0;endGame()}}}
-for(let s=shots.length-1;s>=0;s--){const b=shots[s];b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;for(let j=enemies.length-1;j>=0;j--){const e=enemies[j];if(b.hit.includes(e)||Math.hypot(e.x-b.x,e.y-b.y)>e.r+b.r)continue;e.hp-=b.damage;e.hit=.1;burst(b.x,b.y,b.color,6);b.hit.push(e);if(b.aoe){for(const other of enemies)if(other!==e&&Math.hypot(other.x-e.x,other.y-e.y)<b.aoe)other.hp-=b.damage*.65;burst(b.x,b.y,b.color,22);b.life=0}if(e.hp<=0){enemies.splice(j,1);kills++;document.getElementById('kills').textContent=kills}if(b.pierce>0)b.pierce--;else if(!b.aoe)b.life=0;break}if(b.life<=0||b.x<-80||b.x>w+80||b.y<-80||b.y>h+80)shots.splice(s,1)}
-for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;p.vx*=.96;p.vy*=.96;if(p.life<=0)particles.splice(i,1)}
-document.getElementById('hp').textContent=Math.ceil(player.hp);document.getElementById('time').textContent=new Date(elapsed*1000).toISOString().slice(14,19);
-cooldowns.forEach((v,i)=>document.getElementById('cd'+i).style.transform='scaleX('+(1-v/defs[i].cd)+')')}
-function draw(){ctx.clearRect(0,0,w,h);ctx.fillStyle='#0b1220';ctx.fillRect(0,0,w,h);
-ctx.strokeStyle='#1b2940';ctx.lineWidth=1;const grid=48,ox=-(player.x%grid),oy=-(player.y%grid);for(let x=ox;x<w;x+=grid){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()}for(let y=oy;y<h;y+=grid){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
-ctx.strokeStyle='#243650';ctx.lineWidth=3;ctx.strokeRect(8,8,w-16,h-16);
-for(const b of shots){ctx.shadowBlur=18;ctx.shadowColor=b.color;ctx.fillStyle=b.color;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0}
-for(const e of enemies){ctx.fillStyle='#ff647c';ctx.shadowBlur=16;ctx.shadowColor='#ff415f';ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#ffc0ca';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#401b2b';ctx.fillRect(e.x-e.r,e.y-e.r-8,e.r*2,3);ctx.fillStyle='#ff8799';ctx.fillRect(e.x-e.r,e.y-e.r-8,e.r*2*Math.max(0,e.hp/100),3)}
-for(const p of particles){ctx.globalAlpha=Math.max(0,p.life*2);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
-const aim=Math.atan2(mouse.y-player.y,mouse.x-player.x);ctx.strokeStyle='#76e4f588';ctx.setLineDash([5,7]);ctx.beginPath();ctx.moveTo(player.x,player.y);ctx.lineTo(player.x+Math.cos(aim)*95,player.y+Math.sin(aim)*95);ctx.stroke();ctx.setLineDash([]);
-ctx.save();ctx.translate(player.x,player.y);ctx.rotate(aim);ctx.shadowBlur=22;ctx.shadowColor='#76e4f5';ctx.fillStyle=player.inv>0?'#fff':'#76e4f5';ctx.beginPath();ctx.arc(0,0,player.r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#102238';ctx.beginPath();ctx.moveTo(5,-5);ctx.lineTo(20,0);ctx.lineTo(5,5);ctx.fill();ctx.restore();
+function reset(){player={x:w*.28,y:h*.5,r:16,hp:100,maxHp:100,speed:245,facing:0,inv:0};robot={x:w*.72,y:h*.5,r:18,hp:100,maxHp:100,speed:112,facing:Math.PI,inv:0};shots=[];effects=[];cooldowns=[0,0,0,0];elapsed=0;robotThink=0;robotShot=1.2;roundOver=false;keys={};document.getElementById('php').textContent='100';document.getElementById('rhp').textContent='100';document.getElementById('status').textContent='TREINAMENTO INDIVIDUAL';}
+function burst(x,y,color,count=12){for(let i=0;i<count;i++){const a=Math.random()*TAU,s=35+Math.random()*190;effects.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.22+Math.random()*.34,max:.56,color,r:2+Math.random()*3})}}
+function addShot(origin,dir,skill,owner='player'){const d=norm(dir.x,dir.y);shots.push({x:origin.x+d.x*(origin.r+7),y:origin.y+d.y*(origin.r+7),vx:d.x*skill.speed,vy:d.y*skill.speed,damage:skill.damage,r:skill.radius,life:1.25,color:skill.color,owner});}
+function cast(index){if(!running||roundOver||cooldowns[index]>0||player.hp<=0)return;const s=testCharacter.skills[index],f=facingVector();cooldowns[index]=s.cooldown;
+if(s.type==='projectile'){const dir=s.direction==='back'?{x:-f.x,y:-f.y}:f;addShot(player,dir,s)}
+else if(s.type==='double'){const a=rotate(f,-s.spread),b=rotate(f,s.spread);addShot(player,a,s);addShot(player,b,s)}
+else if(s.type==='burst'){let center={x:player.x,y:player.y};if(s.direction==='back'){center={x:player.x-f.x*34,y:player.y-f.y*34}}effects.push({kind:'area',x:center.x,y:center.y,r:s.radius,life:.22,max:.22,color:s.color});if(Math.hypot(robot.x-center.x,robot.y-center.y)<s.radius+robot.r){robot.hp=Math.max(0,robot.hp-s.damage);robot.inv=.16;burst(robot.x,robot.y,s.color,12);if(robot.hp===0)finish(true)}}
+burst(player.x+f.x*20,player.y+f.y*20,s.color,5);
 }
-function loop(t){if(!running)return;const dt=Math.min((t-last)/1000||0,.033);last=t;update(dt);draw();requestAnimationFrame(loop)}
-function endGame(){running=false;document.querySelector('#overlay').style.display='grid';document.querySelector('.modal').innerHTML='<h1>FIM DE JOGO</h1><p>Você eliminou <b>'+kills+'</b> inimigos em '+document.getElementById('time').textContent+'. Vamos tentar mais uma?</p><button id="start">JOGAR NOVAMENTE</button>';document.getElementById('start').onclick=start}
-function start(){player={x:w/2,y:h/2,r:15,hp:100,speed:255,inv:0};shots=[];enemies=[];particles=[];cooldowns=[0,0,0,0];elapsed=0;kills=0;spawn=0;document.getElementById('kills').textContent='0';document.getElementById('hp').textContent='100';document.getElementById('overlay').style.display='none';running=true;last=performance.now();requestAnimationFrame(loop)}
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys[k]=true;if(!e.repeat){const i=testCharacter.skills.findIndex(s=>s.key===k);if(i>=0)cast(i);if(k==='r'&&running){reset()}}});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+function clampActor(a){a.x=Math.max(34,Math.min(w-34,a.x));a.y=Math.max(34,Math.min(h-34,a.y))}
+function robotAI(dt){if(robot.hp<=0||player.hp<=0)return;const dx=player.x-robot.x,dy=player.y-robot.y,dist=Math.hypot(dx,dy)||1;robotThink-=dt;
+let mx=0,my=0;if(dist>185){mx=dx/dist;my=dy/dist}else if(dist<115){mx=-dx/dist;my=-dy/dist}else{const side=rotate({x:dx/dist,y:dy/dist},Math.PI/2);mx=side.x*.7;my=side.y*.7}
+if(robotThink<=0){robotThink=.45+Math.random()*.45;if(Math.random()<.25){mx=-mx;my=-my}}
+const m=norm(mx,my);robot.x+=m.x*robot.speed*dt;robot.y+=m.y*robot.speed*dt;clampActor(robot);robot.facing=Math.atan2(dy,dx);
+robotShot-=dt;if(robotShot<=0&&dist<470){robotShot=1.15+Math.random()*.45;const d=norm(dx,dy);shots.push({x:robot.x+d.x*24,y:robot.y+d.y*24,vx:d.x*300,vy:d.y*300,damage:9,r:6,life:1.7,color:'#ff718d',owner:'robot'})}
+}
+function update(dt){elapsed+=dt;cooldowns=cooldowns.map(v=>Math.max(0,v-dt));player.inv=Math.max(0,player.inv-dt);robot.inv=Math.max(0,robot.inv-dt);
+let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(dx||dy){const m=norm(dx,dy);player.x+=m.x*player.speed*dt;player.y+=m.y*player.speed*dt;player.facing=Math.atan2(m.y,m.x)}clampActor(player);
+robotAI(dt);
+for(let i=shots.length-1;i>=0;i--){const b=shots[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;const target=b.owner==='player'?robot:player;if(Math.hypot(target.x-b.x,target.y-b.y)<target.r+b.r){if(b.owner==='robot'){if(player.inv<=0){player.hp=Math.max(0,player.hp-b.damage);player.inv=.38;burst(player.x,player.y,'#ff718d',8);if(player.hp===0)finish(false)}}else{robot.hp=Math.max(0,robot.hp-b.damage);robot.inv=.13;burst(robot.x,robot.y,b.color,8);if(robot.hp===0)finish(true)}b.life=0}if(b.life<=0||b.x<0||b.x>w||b.y<0||b.y>h)shots.splice(i,1)}
+for(let i=effects.length-1;i>=0;i--){effects[i].life-=dt;if(effects[i].kind!=='area'){effects[i].x+=effects[i].vx*dt;effects[i].y+=effects[i].vy*dt}if(effects[i].life<=0)effects.splice(i,1)}
+document.getElementById('php').textContent=Math.ceil(player.hp);document.getElementById('rhp').textContent=Math.ceil(robot.hp);document.getElementById('time').textContent=new Date(elapsed*1000).toISOString().slice(14,19);
+cooldowns.forEach((v,i)=>document.getElementById('cd'+i).style.transform='scaleX('+(1-v/testCharacter.skills[i].cooldown)+')');
+}
+function drawActor(a,color,accent,label){ctx.save();ctx.translate(a.x,a.y);ctx.rotate(a.facing);ctx.shadowBlur=18;ctx.shadowColor=color;ctx.fillStyle=a.inv>0?'#fff':color;ctx.beginPath();ctx.arc(0,0,a.r,0,TAU);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#101a2b';ctx.beginPath();ctx.moveTo(a.r*.35,-a.r*.38);ctx.lineTo(a.r+9,0);ctx.lineTo(a.r*.35,a.r*.38);ctx.closePath();ctx.fill();ctx.restore();
+ctx.fillStyle='#24334a';ctx.fillRect(a.x-24,a.y-a.r-13,48,5);ctx.fillStyle=accent;ctx.fillRect(a.x-24,a.y-a.r-13,48*Math.max(0,a.hp/a.maxHp),5);ctx.fillStyle='#dce8fa';ctx.font='11px system-ui';ctx.textAlign='center';ctx.fillText(label,a.x,a.y-a.r-20)}
+function draw(){ctx.clearRect(0,0,w,h);ctx.fillStyle='#0a1220';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#1a2a42';ctx.lineWidth=1;for(let x=0;x<w;x+=48){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()}for(let y=0;y<h;y+=48){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
+ctx.strokeStyle='#334a68';ctx.lineWidth=4;ctx.strokeRect(12,12,w-24,h-24);
+for(const e of effects){ctx.globalAlpha=Math.max(0,e.life/e.max);ctx.strokeStyle=e.color;ctx.lineWidth=e.kind==='area'?4:2;ctx.beginPath();ctx.arc(e.x,e.y,e.kind==='area'?e.r:e.r,0,TAU);ctx.stroke();if(e.kind!=='area'){ctx.fillStyle=e.color;ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,TAU);ctx.fill()}}ctx.globalAlpha=1;
+for(const b of shots){ctx.shadowBlur=15;ctx.shadowColor=b.color;ctx.fillStyle=b.color;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,TAU);ctx.fill();ctx.shadowBlur=0}
+drawActor(player,'#70e5fa','#70e5fa','VOCÊ');drawActor(robot,'#ff718d','#ff718d','ROBÔ');
+}
+function finish(won){if(roundOver)return;roundOver=true;document.getElementById('status').textContent=won?'ROBÔ DERROTADO · R PARA REINICIAR':'VOCÊ FOI DERROTADO · R PARA REINICIAR'}
+function loop(t){if(!running)return;const dt=Math.min((t-last)/1000||0,.033);last=t;if(!roundOver)update(dt);draw();requestAnimationFrame(loop)}
+function start(){reset();document.getElementById('overlay').style.display='none';running=true;last=performance.now();requestAnimationFrame(loop)}
 document.getElementById('start').onclick=start;draw();
 })();
-</script></body></html>
+</script>
+</body></html>
