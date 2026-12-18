@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SKILLSHOT ARENA</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,Segoe UI,sans-serif}*{box-sizing:border-box}
+body{margin:0;background:#090d16;color:#eaf1ff;overflow:hidden}
+#game{display:block;width:100vw;height:100vh;cursor:crosshair}
+.hud{position:fixed;inset:16px 18px auto;display:flex;justify-content:space-between;gap:12px;pointer-events:none}
+.panel{background:#101827d9;border:1px solid #34445f;border-radius:12px;padding:10px 14px;backdrop-filter:blur(8px);box-shadow:0 8px 28px #0005}
+.brand{font-weight:900;letter-spacing:.16em;font-size:14px}.sub{font-size:11px;color:#9fb0cc;margin-top:3px}
+.stats{display:flex;gap:16px;font-size:12px;color:#aebbd0}.stats b{display:block;color:#fff;font-size:18px;margin-top:2px}
+.skills{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:10px;pointer-events:none}
+.skill{width:104px;background:#101827e8;border:1px solid #3b4d69;border-radius:12px;padding:9px 11px;position:relative;overflow:hidden}
+.skill strong{font-size:12px}.skill small{display:block;color:#9fb0cc;font-size:10px;margin-top:4px}.key{float:right;border:1px solid #647797;border-radius:5px;padding:1px 5px;color:#fff;font-size:11px}
+.cool{position:absolute;inset:auto 0 0;height:3px;background:#6ee7ff;transform-origin:left;transform:scaleX(1)}
+.help{position:fixed;right:18px;bottom:18px;font-size:11px;color:#91a1bb;text-align:right;line-height:1.7}
+#overlay{position:fixed;inset:0;display:grid;place-items:center;background:#070b13aa}
+.modal{max-width:460px;margin:20px;padding:28px;background:#111b2c;border:1px solid #405574;border-radius:18px;text-align:center;box-shadow:0 20px 80px #0009}
+.modal h1{font-size:30px;letter-spacing:.12em;margin:0 0 8px}.modal p{color:#aab8ce;line-height:1.6;font-size:14px}
+button{background:#76e4f5;color:#07121b;border:0;border-radius:9px;padding:12px 22px;font-weight:900;letter-spacing:.08em;cursor:pointer}
+@media(max-width:650px){.hud{inset:8px;}.stats{gap:8px}.skill{width:78px;padding:8px}.help{display:none}.skills{bottom:10px;gap:5px}.skill small{font-size:9px}}
+</style></head>
+<body>
+<canvas id="game"></canvas>
+<div class="hud"><div class="panel"><div class="brand">SKILLSHOT ARENA</div><div class="sub">PROTOTYPE 01 · TOP-DOWN COMBAT</div></div>
+<div class="panel stats"><div>ELIMINAÇÕES<b id="kills">0</b></div><div>VIDA<b id="hp">100</b></div><div>TEMPO<b id="time">00:00</b></div></div></div>
+<div class="skills">
+<div class="skill"><span class="key">H</span><strong>ARCANE BOLT</strong><small>Rápida · direta</small><div class="cool" id="cd0"></div></div>
+<div class="skill"><span class="key">J</span><strong>PIERCER</strong><small>Perfura alvos</small><div class="cool" id="cd1"></div></div>
+<div class="skill"><span class="key">K</span><strong>TRI-SHOT</strong><small>Disparo triplo</small><div class="cool" id="cd2"></div></div>
+<div class="skill"><span class="key">L</span><strong>HEAVY ORB</strong><small>Lento · explosivo</small><div class="cool" id="cd3"></div></div>
+</div><div class="help">MOVER: WASD / SETAS<br>MIRAR: MOUSE · SKILLS: H J K L</div>
+<div id="overlay"><div class="modal"><h1>SKILLSHOT ARENA</h1><p>Treine sua mira, desvie dos inimigos e acerte suas habilidades. Use WASD ou as setas para mover, mouse para mirar e H / J / K / L para lançar skills.</p><button id="start">INICIAR PARTIDA</button></div></div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+let w=0,h=0,dpr=1,last=0,elapsed=0,kills=0,running=false,keys={},mouse={x:innerWidth/2+100,y:innerHeight/2},player={x:0,y:0,r:15,hp:100,speed:255,inv:0};
+let shots=[],enemies=[],particles=[],cooldowns=[0,0,0,0],spawn=0;
+const defs=[{speed:650,damage:22,cd:.22,r:6,color:'#76e4f5',life:1.15},{speed:510,damage:38,cd:1.05,r:8,color:'#b79aff',life:1.25,pierce:3},{speed:570,damage:15,cd:.72,r:5,color:'#ffcf70',life:1.0,spread:.18},{speed:330,damage:70,cd:1.7,r:12,color:'#ff7f9d',life:1.8,aoe:75}];
+function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);if(!player.x){player.x=w/2;player.y=h/2}}
+addEventListener('resize',resize);resize();
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(!e.repeat&&running){if(k==='h')cast(0);if(k==='j')cast(1);if(k==='k')cast(2);if(k==='l')cast(3)}});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+canvas.addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY});
+function cast(i){if(cooldowns[i]>0)return;const d=defs[i],a=Math.atan2(mouse.y-player.y,mouse.x-player.x);cooldowns[i]=d.cd;
+const angles=i===2?[a-d.spread,a,a+d.spread]:[a];for(const angle of angles)shots.push({x:player.x+Math.cos(angle)*20,y:player.y+Math.sin(angle)*20,vx:Math.cos(angle)*d.speed,vy:Math.sin(angle)*d.speed,damage:d.damage,r:d.r,color:d.color,life:d.life,pierce:d.pierce||0,aoe:d.aoe||0,hit:[],skill:i});
+burst(player.x+Math.cos(a)*23,player.y+Math.sin(a)*23,d.color,5)}
+function burst(x,y,color,n){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=40+Math.random()*180;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.25+Math.random()*.35,color,r:2+Math.random()*3})}}
+function spawnEnemy(){const side=Math.floor(Math.random()*4);let x=side===0?-25:side===1?w+25:Math.random()*w,y=side===2?-25:side===3?h+25:Math.random()*h;enemies.push({x,y,r:13+Math.random()*5,hp:45+Math.min(elapsed*1.2,50),speed:48+Math.random()*25+Math.min(elapsed*.5,40),hit:0})}
+function update(dt){elapsed+=dt;player.inv=Math.max(0,player.inv-dt);cooldowns=cooldowns.map(v=>Math.max(0,v-dt));
+let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0),len=Math.hypot(dx,dy)||1;
+player.x=Math.max(18,Math.min(w-18,player.x+dx/len*player.speed*dt));player.y=Math.max(18,Math.min(h-18,player.y+dy/len*player.speed*dt));
+spawn-=dt;if(spawn<=0){spawn=Math.max(.38,1.35-elapsed*.012);spawnEnemy()}
+for(const e of enemies){const a=Math.atan2(player.y-e.y,player.x-e.x);e.x+=Math.cos(a)*e.speed*dt;e.y+=Math.sin(a)*e.speed*dt;e.hit=Math.max(0,e.hit-dt);if(Math.hypot(e.x-player.x,e.y-player.y)<e.r+player.r&&player.inv<=0){player.hp-=8;player.inv=.55;burst(player.x,player.y,'#ff657a',10);if(player.hp<=0){player.hp=0;endGame()}}}
+for(let s=shots.length-1;s>=0;s--){const b=shots[s];b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;for(let j=enemies.length-1;j>=0;j--){const e=enemies[j];if(b.hit.includes(e)||Math.hypot(e.x-b.x,e.y-b.y)>e.r+b.r)continue;e.hp-=b.damage;e.hit=.1;burst(b.x,b.y,b.color,6);b.hit.push(e);if(b.aoe){for(const other of enemies)if(other!==e&&Math.hypot(other.x-e.x,other.y-e.y)<b.aoe)other.hp-=b.damage*.65;burst(b.x,b.y,b.color,22);b.life=0}if(e.hp<=0){enemies.splice(j,1);kills++;document.getElementById('kills').textContent=kills}if(b.pierce>0)b.pierce--;else if(!b.aoe)b.life=0;break}if(b.life<=0||b.x<-80||b.x>w+80||b.y<-80||b.y>h+80)shots.splice(s,1)}
+for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;p.vx*=.96;p.vy*=.96;if(p.life<=0)particles.splice(i,1)}
+document.getElementById('hp').textContent=Math.ceil(player.hp);document.getElementById('time').textContent=new Date(elapsed*1000).toISOString().slice(14,19);
+cooldowns.forEach((v,i)=>document.getElementById('cd'+i).style.transform='scaleX('+(1-v/defs[i].cd)+')')}
+function draw(){ctx.clearRect(0,0,w,h);ctx.fillStyle='#0b1220';ctx.fillRect(0,0,w,h);
+ctx.strokeStyle='#1b2940';ctx.lineWidth=1;const grid=48,ox=-(player.x%grid),oy=-(player.y%grid);for(let x=ox;x<w;x+=grid){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()}for(let y=oy;y<h;y+=grid){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
+ctx.strokeStyle='#243650';ctx.lineWidth=3;ctx.strokeRect(8,8,w-16,h-16);
+for(const b of shots){ctx.shadowBlur=18;ctx.shadowColor=b.color;ctx.fillStyle=b.color;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0}
+for(const e of enemies){ctx.fillStyle='#ff647c';ctx.shadowBlur=16;ctx.shadowColor='#ff415f';ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#ffc0ca';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#401b2b';ctx.fillRect(e.x-e.r,e.y-e.r-8,e.r*2,3);ctx.fillStyle='#ff8799';ctx.fillRect(e.x-e.r,e.y-e.r-8,e.r*2*Math.max(0,e.hp/100),3)}
+for(const p of particles){ctx.globalAlpha=Math.max(0,p.life*2);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
+const aim=Math.atan2(mouse.y-player.y,mouse.x-player.x);ctx.strokeStyle='#76e4f588';ctx.setLineDash([5,7]);ctx.beginPath();ctx.moveTo(player.x,player.y);ctx.lineTo(player.x+Math.cos(aim)*95,player.y+Math.sin(aim)*95);ctx.stroke();ctx.setLineDash([]);
+ctx.save();ctx.translate(player.x,player.y);ctx.rotate(aim);ctx.shadowBlur=22;ctx.shadowColor='#76e4f5';ctx.fillStyle=player.inv>0?'#fff':'#76e4f5';ctx.beginPath();ctx.arc(0,0,player.r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#102238';ctx.beginPath();ctx.moveTo(5,-5);ctx.lineTo(20,0);ctx.lineTo(5,5);ctx.fill();ctx.restore();
+}
+function loop(t){if(!running)return;const dt=Math.min((t-last)/1000||0,.033);last=t;update(dt);draw();requestAnimationFrame(loop)}
+function endGame(){running=false;document.querySelector('#overlay').style.display='grid';document.querySelector('.modal').innerHTML='<h1>FIM DE JOGO</h1><p>Você eliminou <b>'+kills+'</b> inimigos em '+document.getElementById('time').textContent+'. Vamos tentar mais uma?</p><button id="start">JOGAR NOVAMENTE</button>';document.getElementById('start').onclick=start}
+function start(){player={x:w/2,y:h/2,r:15,hp:100,speed:255,inv:0};shots=[];enemies=[];particles=[];cooldowns=[0,0,0,0];elapsed=0;kills=0;spawn=0;document.getElementById('kills').textContent='0';document.getElementById('hp').textContent='100';document.getElementById('overlay').style.display='none';running=true;last=performance.now();requestAnimationFrame(loop)}
+document.getElementById('start').onclick=start;draw();
+})();
+</script></body></html>
